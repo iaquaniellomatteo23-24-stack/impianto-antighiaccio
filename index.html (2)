@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>De-icing: Tecnologia e Sicurezza dal Cielo alla Tavola</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #0a1628;
+    --sky-mid: #0e2040;
+    --ice-blue: #5bc8f5;
+    --ice-light: #a8e6f8;
+    --fire-orange: #f97316;
+    --fire-yellow: #fbbf24;
+    --sea-teal: #0d9488;
+    --sea-light: #5eead4;
+    --frost: rgba(255,255,255,0.06);
+    --frost-border: rgba(255,255,255,0.12);
+    --text-main: #e8f4fd;
+    --text-dim: #7fa8c9;
+    --card-bg: rgba(14, 32, 64, 0.7);
+    --modal-bg: #071020;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--sky);
+    color: var(--text-main);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ── ANIMATED BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(91,200,245,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 80%, rgba(13,148,136,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(249,115,22,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .snowflakes {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 1; overflow: hidden;
+  }
+  .snowflake {
+    position: absolute;
+    top: -20px;
+    color: rgba(168,230,248,0.25);
+    font-size: 1rem;
+    animation: snowfall linear infinite;
+  }
+  @keyframes snowfall {
+    to { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative; z-index: 10;
+    text-align: center;
+    padding: 4rem 2rem 3rem;
+  }
+  .header-author {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 0.6rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.05s forwards;
+  }
+  .header-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ice-blue);
+    margin-bottom: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 7vw, 6rem);
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+    background: linear-gradient(135deg, #ffffff 0%, var(--ice-light) 40%, var(--ice-blue) 70%, var(--fire-orange) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+  .header-sub {
+    margin-top: 1.2rem;
+    font-size: 1rem;
+    color: var(--text-dim);
+    font-weight: 300;
+    max-width: 540px;
+    margin-left: auto; margin-right: auto;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  /* divider */
+  .divider {
+    display: flex; align-items: center; gap: 1rem;
+    max-width: 900px; margin: 0 auto 3rem;
+    padding: 0 2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+  .divider-line { flex: 1; height: 1px; background: var(--frost-border); }
+  .divider-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-band {
+    position: relative; z-index: 10;
+    max-width: 1200px; margin: 0 auto;
+    padding: 0 2rem;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+    letter-spacing: 0.1em;
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--frost-border);
+  }
+  .section-title .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .avia .dot { background: var(--ice-blue); box-shadow: 0 0 12px var(--ice-blue); }
+  .fish .dot { background: var(--sea-teal); box-shadow: 0 0 12px var(--sea-teal); }
+
+  /* ── CARD GRID ── */
+  .cards-grid {
+    position: relative; z-index: 10;
+    max-width: 1200px; margin: 0 auto;
+    padding: 0 2rem 3rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--frost-border);
+    border-radius: 16px;
+    padding: 1.6rem 1.8rem;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(12px);
+    transition: transform 0.25s cubic-bezier(.22,.68,0,1.4), border-color 0.25s, box-shadow 0.25s;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  .card.visible { animation: fadeUp 0.6s forwards; }
+
+  .card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 60%, rgba(255,255,255,0.03));
+    pointer-events: none;
+  }
+
+  .card:hover {
+    transform: translateY(-6px) scale(1.01);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  .card.avia-card:hover { border-color: var(--ice-blue); box-shadow: 0 20px 60px rgba(91,200,245,0.15); }
+  .card.fish-card:hover { border-color: var(--sea-teal); box-shadow: 0 20px 60px rgba(13,148,136,0.2); }
+
+  .card-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .avia-card .card-icon { background: rgba(91,200,245,0.12); }
+  .fish-card .card-icon { background: rgba(13,148,136,0.15); }
+
+  .card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+  }
+  .avia-card h3 { color: var(--ice-light); }
+  .fish-card h3 { color: var(--sea-light); }
+
+  .card p {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .card-arrow {
+    position: absolute; bottom: 1.2rem; right: 1.4rem;
+    font-size: 1.1rem;
+    opacity: 0.3;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .card:hover .card-arrow { opacity: 0.9; transform: translate(3px, -3px); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(2, 8, 20, 0.85);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--modal-bg);
+    border: 1px solid var(--frost-border);
+    border-radius: 20px;
+    max-width: 780px; width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    transform: translateY(30px) scale(0.97);
+    transition: transform 0.35s cubic-bezier(.22,.68,0,1.2);
+    scrollbar-width: thin;
+    scrollbar-color: var(--frost-border) transparent;
+  }
+  .modal-overlay.open .modal {
+    transform: translateY(0) scale(1);
+  }
+
+  .modal-header {
+    padding: 2rem 2rem 1.2rem;
+    border-bottom: 1px solid var(--frost-border);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+    position: sticky; top: 0;
+    background: var(--modal-bg);
+    z-index: 1;
+  }
+  .modal-header-text {}
+  .modal-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+  .modal-close {
+    background: var(--frost);
+    border: 1px solid var(--frost-border);
+    color: var(--text-dim);
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: color 0.2s, background 0.2s;
+  }
+  .modal-close:hover { color: white; background: rgba(255,255,255,0.1); }
+
+  .modal-body {
+    padding: 1.8rem 2rem 2rem;
+  }
+
+  /* modal content elements */
+  .modal-body h4 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    margin: 1.6rem 0 0.6rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--frost-border);
+  }
+  .modal-body p {
+    font-size: 0.9rem;
+    line-height: 1.75;
+    color: #c8dcee;
+    margin-bottom: 0.8rem;
+  }
+  .modal-body ul {
+    padding-left: 1.2rem;
+    margin-bottom: 0.8rem;
+  }
+  .modal-body ul li {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: #c8dcee;
+    margin-bottom: 0.25rem;
+  }
+
+  .formula-box {
+    background: rgba(91,200,245,0.06);
+    border: 1px solid rgba(91,200,245,0.2);
+    border-left: 3px solid var(--ice-blue);
+    border-radius: 8px;
+    padding: 0.9rem 1.2rem;
+    margin: 0.8rem 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--ice-light);
+    line-height: 1.8;
+  }
+  .formula-box.teal {
+    background: rgba(13,148,136,0.07);
+    border-color: rgba(13,148,136,0.25);
+    border-left-color: var(--sea-teal);
+    color: var(--sea-light);
+  }
+
+  .example-box {
+    background: rgba(249,115,22,0.07);
+    border: 1px solid rgba(249,115,22,0.2);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin: 1rem 0;
+  }
+  .example-box .ex-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--fire-orange);
+    margin-bottom: 0.4rem;
+  }
+  .example-box p { color: #e8caa0; margin-bottom: 0; }
+
+  /* SVG diagrams */
+  .svg-wrap {
+    margin: 1.2rem 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--frost-border);
+    background: rgba(5,15,35,0.5);
+  }
+  .svg-wrap svg { display: block; width: 100%; height: auto; }
+
+  /* comparison table */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    margin: 0.8rem 0;
+  }
+  .compare-table th {
+    background: rgba(91,200,245,0.1);
+    padding: 0.6rem 0.9rem;
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ice-blue);
+    border-bottom: 1px solid var(--frost-border);
+  }
+  .compare-table td {
+    padding: 0.55rem 0.9rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: #c8dcee;
+    vertical-align: top;
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+  }
+  .badge-blue { background: rgba(91,200,245,0.15); color: var(--ice-light); }
+  .badge-teal { background: rgba(13,148,136,0.2); color: var(--sea-light); }
+  .badge-orange { background: rgba(249,115,22,0.15); color: #fcd49a; }
+
+  /* ── TEMP GAUGE ── */
+  .gauge-row {
+    display: flex; gap: 1rem; flex-wrap: wrap; margin: 0.8rem 0;
+  }
+  .gauge {
+    flex: 1; min-width: 120px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--frost-border);
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    text-align: center;
+  }
+  .gauge .temp-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    line-height: 1;
+  }
+  .gauge .temp-label {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    margin-top: 0.3rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 10;
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    border-top: 1px solid var(--frost-border);
+    margin-top: 2rem;
+  }
+
+  /* ── SCROLL REVEAL ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .cards-grid { grid-template-columns: 1fr; }
+    .modal-body { padding: 1.2rem 1.2rem 1.6rem; }
+    .modal-header { padding: 1.4rem 1.2rem 1rem; }
+    .gauge-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Snowflakes -->
+<div class="snowflakes" id="snow"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-author">Iaquaniello Matteo</div>
+  <div class="header-eyebrow">Infografica Interattiva · Tecnologia di Sbrinamento</div>
+  <h1>De-icing<br>Dal Cielo alla Tavola</h1>
+  <p class="header-sub">Clicca su ogni card per approfondire definizioni, meccanismi, formule ed esempi pratici</p>
+</header>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <div class="divider-line"></div>
+  <div class="divider-label">Seleziona una sezione</div>
+  <div class="divider-line"></div>
+</div>
+
+<!-- ═══════════ SEZIONE AVIAZIONE ═══════════ -->
+<div class="section-band">
+  <div class="section-title avia">
+    <span class="dot"></span>
+    AVIAZIONE — SICUREZZA E PRESTAZIONI
+  </div>
+</div>
+
+<div class="cards-grid" id="grid-avia">
+
+  <div class="card avia-card" data-modal="modal-deicing-vs">
+    <div class="card-icon">❄️</div>
+    <h3>De-icing vs Anti-icing</h3>
+    <p>Differenze concettuali e operative tra rimozione del ghiaccio e prevenzione della sua formazione.</p>
+    <span class="card-arrow">↗</span>
+  </div>
+
+  <div class="card avia-card" data-modal="modal-rischi">
+    <div class="card-icon">⚠️</div>
+    <h3>Rischi Aerodinamici Critici</h3>
+    <p>Come il ghiaccio altera il profilo alare, il coefficiente di portanza e il rischio di stallo.</p>
+    <span class="card-arrow">↗</span>
+  </div>
+
+  <div class="card avia-card" data-modal="modal-suolo">
+    <div class="card-icon">🚛</div>
+    <h3>Trattamento al Suolo</h3>
+    <p>Miscele acqua calda/glicole a 62 °C, procedure di applicazione e finestre operative (HOT).</p>
+    <span class="card-arrow">↗</span>
+  </div>
+
+  <div class="card avia-card" data-modal="modal-sistemi">
+    <div class="card-icon">✈️</div>
+    <h3>Sistemi Antighiaccio Integrati</h3>
+    <p>Pneumatico, aerotermico e elettrico: meccanismi, zone di applicazione e confronto prestazionale.</p>
+    <span class="card-arrow">↗</span>
+  </div>
+
+</div>
+
+<!-- ═══════════ SEZIONE ITTICA ═══════════ -->
+<div class="section-band" style="margin-top:1rem">
+  <div class="section-title fish">
+    <span class="dot"></span>
+    SETTORE ITTICO — IGIENE E AUTOMAZIONE
+  </div>
+</div>
+
+<div class="cards-grid" id="grid-fish">
+
+  <div class="card fish-card" data-modal="modal-acqua35">
+    <div class="card-icon">🌡️</div>
+    <h3>Acqua a 35 °C per l'Igiene</h3>
+    <p>Sbrinamento igienico del banco ittico con pioggia d'acqua a temperatura controllata.</p>
+    <span class="card-arrow">↗</span>
+  </div>
+
+  <div class="card fish-card" data-modal="modal-automazione">
+    <div class="card-icon">🤖</div>
+    <h3>Automazione a Fine Giornata</h3>
+    <p>Ciclo notturno automatizzato per ridurre costi di manodopera e garantire ghiaccio pulito ogni mattina.</p>
+    <span class="card-arrow">↗</span>
+  </div>
+
+  <div class="card fish-card" data-modal="modal-sostenibilita">
+    <div class="card-icon">♻️</div>
+    <h3>Sostenibilità Ambientale</h3>
+    <p>Riduzione sprechi idrici ed energetici attraverso cicli di erogazione programmati e filtrati.</p>
+    <span class="card-arrow">↗</span>
+  </div>
+
+</div>
+
+<footer>
+  Infografica interattiva basata su materiale NotebookLM · Tecnologia di Sbrinamento · Aviazione & Settore Ittico
+</footer>
+
+<!-- ═══════════════════════════════════ MODALI ═══════════════════════════════════ -->
+
+<!-- MODAL 1: De-icing vs Anti-icing -->
+<div class="modal-overlay" id="modal-deicing-vs">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-text">
+        <div class="modal-label" style="color:var(--ice-blue)">Aviazione · Concetti Fondamentali</div>
+        <div class="modal-title">De-icing vs Anti-icing</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-deicing-vs')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <h4>Definizioni</h4>
+      <p><strong style="color:var(--ice-light)">De-icing</strong> è il processo di <em>rimozione</em> di ghiaccio, neve o brina già depositati sulle superfici di un aeromobile prima del decollo. L'obiettivo è ripristinare il profilo aerodinamico nominale.</p>
+      <p><strong style="color:var(--ice-light)">Anti-icing</strong> è invece una misura <em>preventiva</em>: impedisce la formazione o il ri-deposito di ghiaccio sulle superfici critiche durante il volo (bordi d'attacco, prese d'aria motore, strumenti pitot).</p>
+
+      <!-- SVG comparison diagram -->
+      <div class="svg-wrap">
+        <svg viewBox="0 0 700 200" xmlns="http://www.w3.org/2000/svg" style="background:#05101f">
+          <!-- LEFT: De-icing -->
+          <text x="175" y="28" text-anchor="middle" font-family="Bebas Neue, sans-serif" font-size="16" fill="#5bc8f5" letter-spacing="2">DE-ICING</text>
+          <!-- ice wing -->
+          <path d="M 60 100 Q 180 60 290 105 L 290 115 Q 180 75 60 112 Z" fill="#1a3a5e" stroke="#5bc8f5" stroke-width="1.2"/>
+          <!-- ice lumps on top -->
+          <path d="M 80 98 Q 100 78 120 96 Q 140 76 160 94 Q 180 72 200 92 Q 220 74 240 90" fill="none" stroke="#a8e6f8" stroke-width="2" opacity="0.7"/>
+          <!-- spray arrow -->
+          <path d="M 170 50 L 170 80" stroke="#f97316" stroke-width="2" marker-end="url(#arr1)"/>
+          <defs>
+            <marker id="arr1" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M 0 0 L 6 3 L 0 6 Z" fill="#f97316"/>
+            </marker>
+          </defs>
+          <text x="175" y="46" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9" fill="#f97316">fluido caldo</text>
+          <text x="175" y="160" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10" fill="#7fa8c9">Rimuove ghiaccio ESISTENTE</text>
+          <text x="175" y="175" text-anchor="middle" font-family="DM Mono, monospace" font-size="9" fill="#5bc8f5">PRE-DECOLLO · AL SUOLO</text>
+
+          <!-- divider -->
+          <line x1="350" y1="20" x2="350" y2="180" stroke="#1e3a5a" stroke-width="1.5" stroke-dasharray="4"/>
+
+          <!-- RIGHT: Anti-icing -->
+          <text x="525" y="28" text-anchor="middle" font-family="Bebas Neue, sans-serif" font-size="16" fill="#5eead4" letter-spacing="2">ANTI-ICING</text>
+          <!-- clean wing -->
+          <path d="M 410 100 Q 530 60 640 105 L 640 115 Q 530 75 410 112 Z" fill="#0d2a1e" stroke="#0d9488" stroke-width="1.5"/>
+          <!-- heat flow lines -->
+          <path d="M 450 90 Q 470 80 490 90 Q 510 80 530 90 Q 550 80 570 90" fill="none" stroke="#5eead4" stroke-width="1.5" stroke-dasharray="4" opacity="0.8"/>
+          <!-- shield icon -->
+          <path d="M 512 55 L 520 60 L 520 75 Q 520 82 512 87 Q 504 82 504 75 L 504 60 Z" fill="none" stroke="#5eead4" stroke-width="1.5"/>
+          <text x="525" y="160" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10" fill="#7fa8c9">Previene formazione GHIACCIO</text>
+          <text x="525" y="175" text-anchor="middle" font-family="DM Mono, monospace" font-size="9" fill="#5eead4">IN VOLO · CONTINUO</text>
+        </svg>
+      </div>
+
+      <h4>Differenze Operative</h4>
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Parametro</th>
+            <th>De-icing</th>
+            <th>Anti-icing</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Quando si applica</td>
+            <td>Al suolo, pre-decollo</td>
+            <td>In volo (continuo)</td>
+          </tr>
+          <tr>
+            <td>Azione</td>
+            <td>Rimozione ghiaccio già formato</td>
+            <td>Prevenzione formazione</td>
+          </tr>
+          <tr>
+            <td>Fluido tipico</td>
+            <td>Tipo I (acqua + glicole ≈ 80°C)</td>
+            <td>Tipo II/IV (viscoso, basso p.f.)</td>
+          </tr>
+          <tr>
+            <td>Sistema velivolo</td>
+            <td>Veicoli spruzzatori a terra</td>
+            <td>Bleed air, elettrico, pneumatico</td>
+          </tr>
+          <tr>
+            <td>Hold-Over Time (HOT)</td>
+            <td>Limitato (minuti)</td>
+            <td>Continuo finché il sistema è attivo</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h4>Finestra Operativa: Hold-Over Time (HOT)</h4>
+      <p>Il <strong>HOT</strong> è il tempo massimo dopo l'applicazione del fluido de-icing entro cui l'aeromobile deve decollare, prima che il glicole perda la propria efficacia. Dipende da temperatura dell'aria, intensità delle precipitazioni e tipo di fluido.</p>
+      <div class="formula-box">
+        HOT = f(T<sub>aria</sub>, LWC, tipo fluido, concentrazione glicole)<br><br>
+        T<sub>freezing, mix</sub> = T<sub>fluid</sub> - ΔT<sub>depressione</sub><br>
+        ΔT ≈ K × χ<sub>glicole</sub>   (K = cost. crioscopica)
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">✈ Esempio Pratico — Aeroporto invernale</div>
+        <p>Un Boeing 737 attende 25 minuti al gate con temperatura −5 °C e nevischio leggero. Il team applica una miscela Tipo I (glicole propilenico 50%/acqua) a 62 °C. Il HOT stimato è ~18 min. Il comandante coordina un decollo entro 15 minuti per rimanere nel margine di sicurezza.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: Rischi Aerodinamici -->
+<div class="modal-overlay" id="modal-rischi">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-text">
+        <div class="modal-label" style="color:var(--ice-blue)">Aviazione · Aerodinamica</div>
+        <div class="modal-title">Rischi Aerodinamici Critici</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-rischi')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <h4>Come il ghiaccio altera il profilo alare</h4>
+      <p>Il ghiaccio si deposita preferenzialmente sul <strong>bordo d'attacco</strong> dell'ala, modificando la curvatura del profilo (camber) e aumentando la rugosità superficiale. Questo produce tre effetti aerodinamici critici:</p>
+      <ul>
+        <li><strong>Riduzione della portanza (L↓):</strong> lo strato limite si separa prima, riducendo C<sub>L</sub> fino al 30–40 %.</li>
+        <li><strong>Aumento della resistenza (D↑):</strong> la turbolenza aggiuntiva aumenta C<sub>D</sub> anche del 200 %.</li>
+        <li><strong>Blocco superfici mobili:</strong> ghiaccio negli interstizi di alettoni e flap li rende inoperabili.</li>
+      </ul>
+
+      <!-- SVG airfoil icing diagram -->
+      <div class="svg-wrap">
+        <svg viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg" style="background:#050f1e">
+          <!-- Title -->
+          <text x="340" y="20" text-anchor="middle" font-family="Bebas Neue,sans-serif" font-size="13" fill="#7fa8c9" letter-spacing="1">PROFILO ALARE — EFFETTO GHIACCIO</text>
+
+          <!-- CLEAN AIRFOIL (top) -->
+          <g transform="translate(0,30)">
+            <text x="14" y="18" font-family="DM Mono,monospace" font-size="8" fill="#5eead4">PULITO</text>
+            <path d="M 80 70 Q 200 25 380 65 Q 450 75 560 78 L 560 82 Q 450 85 380 75 Q 200 40 80 78 Z" fill="#0a2a1a" stroke="#0d9488" stroke-width="1.8"/>
+            <!-- laminar flow arrows -->
+            <g opacity="0.6">
+              <path d="M 30 55 L 75 68" stroke="#5eead4" stroke-width="1" marker-end="url(#a2)"/>
+              <path d="M 30 75 L 75 76" stroke="#5eead4" stroke-width="1" marker-end="url(#a2)"/>
+              <path d="M 30 95 L 75 83" stroke="#5eead4" stroke-width="1" marker-end="url(#a2)"/>
+              <path d="M 570 60 L 620 50" stroke="#5eead4" stroke-width="1" marker-end="url(#a2)" opacity="0.5"/>
+              <path d="M 570 80 L 620 75" stroke="#5eead4" stroke-width="1" marker-end="url(#a2)" opacity="0.5"/>
+              <path d="M 570 100 L 620 105" stroke="#5eead4" stroke-width="1" marker-end="url(#a2)" opacity="0.5"/>
+            </g>
+            <defs>
+              <marker id="a2" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto">
+                <path d="M 0 0 L 5 2.5 L 0 5 Z" fill="#5eead4"/>
+              </marker>
+            </defs>
+            <!-- lift arrow -->
+            <path d="M 320 55 L 320 20" stroke="#fbbf24" stroke-width="2" marker-end="url(#aL)"/>
+            <text x="327" y="25" font-family="DM Mono,monospace" font-size="8" fill="#fbbf24">L ↑↑</text>
+            <defs>
+              <marker id="aL" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                <path d="M 0 6 L 3 0 L 6 6 Z" fill="#fbbf24"/>
+              </marker>
+            </defs>
+          </g>
+
+          <!-- line separator -->
+          <line x1="20" y1="125" x2="660" y2="125" stroke="#1e3a5a" stroke-width="1" stroke-dasharray="4"/>
+
+          <!-- ICED AIRFOIL (bottom) -->
+          <g transform="translate(0,130)">
+            <text x="14" y="18" font-family="DM Mono,monospace" font-size="8" fill="#f87171">GHIACCIATO</text>
+            <!-- iced leading edge -->
+            <path d="M 80 70 Q 95 30 110 40 Q 125 48 115 58 Q 200 25 380 65 Q 450 75 560 78 L 560 82 Q 450 85 380 75 Q 200 40 115 65 Q 125 70 110 72 Q 95 75 80 78 Z" fill="#1a2535" stroke="#5bc8f5" stroke-width="1.5"/>
+            <!-- ice protrusion -->
+            <path d="M 80 70 Q 60 45 72 35 Q 85 28 95 40 Q 98 48 92 55" fill="rgba(168,230,248,0.3)" stroke="#a8e6f8" stroke-width="1.2"/>
+            <!-- separated flow (turbulent) -->
+            <path d="M 100 45 Q 130 30 160 50 Q 190 35 220 55" fill="none" stroke="#ef4444" stroke-width="1" stroke-dasharray="3" opacity="0.8"/>
+            <path d="M 100 48 Q 150 65 200 45 Q 240 30 280 60" fill="none" stroke="#ef4444" stroke-width="1" stroke-dasharray="3" opacity="0.6"/>
+            <!-- small lift arrow (reduced) -->
+            <path d="M 320 55 L 320 35" stroke="#fbbf24" stroke-width="2" marker-end="url(#aL2)"/>
+            <text x="327" y="38" font-family="DM Mono,monospace" font-size="8" fill="#f87171">L ↓ −35%</text>
+            <defs>
+              <marker id="aL2" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                <path d="M 0 6 L 3 0 L 6 6 Z" fill="#fbbf24"/>
+              </marker>
+            </defs>
+            <!-- stall warning -->
+            <text x="140" y="20" font-family="DM Mono,monospace" font-size="8" fill="#ef4444">⚠ SEPARAZIONE STRATO LIMITE</text>
+          </g>
+        </svg>
+      </div>
+
+      <h4>Equazioni della Portanza e della Resistenza</h4>
+      <div class="formula-box">
+        Portanza:  L = ½ · ρ · V² · S · C<sub>L</sub><br>
+        Resistenza: D = ½ · ρ · V² · S · C<sub>D</sub><br><br>
+        Con ghiaccio: C<sub>L,iced</sub> ≈ 0.65 · C<sub>L,clean</sub><br>
+                      C<sub>D,iced</sub> ≈ 3.0 · C<sub>D,clean</sub><br><br>
+        Angolo di stallo: α<sub>stall,iced</sub> &lt; α<sub>stall,clean</sub> (riduzione ~5–8°)
+      </div>
+
+      <h4>Velocità di stallo aumentata</h4>
+      <p>Poiché C<sub>L,max</sub> si riduce, la velocità minima di volo (stallo) aumenta:</p>
+      <div class="formula-box">
+        V<sub>stall</sub> = √(2W / (ρ · S · C<sub>L,max</sub>))<br><br>
+        Se C<sub>L,max</sub> cala del 30%: V<sub>stall,iced</sub> ≈ 1.20 · V<sub>stall,clean</sub>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">✈ Esempio Pratico — ATR 72</div>
+        <p>Un ATR 72 con massa 20 000 kg e superficie alare 61 m² vola a 5000 ft (ρ = 1.056 kg/m³). V<sub>stall</sub> pulito ≈ 103 kt. Con deposito di ghiaccio che riduce C<sub>L,max</sub> del 25%, V<sub>stall</sub> sale a ~116 kt — margine critico a bassa quota durante l'avvicinamento.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 3: Trattamento al Suolo -->
+<div class="modal-overlay" id="modal-suolo">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-text">
+        <div class="modal-label" style="color:var(--ice-blue)">Aviazione · Operazioni a Terra</div>
+        <div class="modal-title">Trattamento al Suolo a 62 °C</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-suolo')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <h4>Il Processo</h4>
+      <p>Il trattamento al suolo utilizza veicoli specializzati (de-icing trucks) dotati di bracci articolati e ugelli riscaldati. Il fluido viene pompato a <strong>62 °C</strong> per fondere rapidamente il ghiaccio e successivamente essere rimpiazzato da fluido anti-icing viscoso che ritarda la ri-formazione.</p>
+
+      <div class="gauge-row">
+        <div class="gauge">
+          <div class="temp-val" style="color:var(--fire-orange)">62°C</div>
+          <div class="temp-label">Temperatura fluido Tipo I</div>
+        </div>
+        <div class="gauge">
+          <div class="temp-val" style="color:var(--ice-blue)">−50°C</div>
+          <div class="temp-label">Punto di congelamento fluido Tipo IV</div>
+        </div>
+        <div class="gauge">
+          <div class="temp-val" style="color:var(--fire-yellow)">18 min</div>
+          <div class="temp-label">HOT tipico a −5°C pioggia gelata</div>
+        </div>
+      </div>
+
+      <h4>Tipi di Fluido</h4>
+      <table class="compare-table">
+        <thead>
+          <tr><th>Tipo</th><th>Composizione</th><th>Uso</th><th>HOT (−5°C)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-blue">Tipo I</span></td>
+            <td>Glicole propilenico + acqua; bassa viscosità</td>
+            <td>De-icing rapido</td>
+            <td>~18–35 min</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-blue">Tipo II</span></td>
+            <td>Glicole propilenico + addensante</td>
+            <td>Anti-icing (jet)</td>
+            <td>~35–65 min</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-blue">Tipo IV</span></td>
+            <td>Glicole + polimeri ad alta viscosità</td>
+            <td>Anti-icing (massimo HOT)</td>
+            <td>~80–130 min</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h4>Chimica del Glicole: Depressione del Punto di Congelamento</h4>
+      <p>Il glicole propilenico (C₃H₈O₂) abbassa il punto di congelamento dell'acqua per effetto colligativo:</p>
+      <div class="formula-box">
+        ΔT<sub>f</sub> = K<sub>f</sub> · b · i<br><br>
+        K<sub>f</sub>(acqua) = 1.86 °C·kg/mol<br>
+        b = molalità glicole [mol/kg]<br>
+        i = 1 (non elettrolita)<br><br>
+        Per miscela 50% glicole: ΔT<sub>f</sub> ≈ −24 °C
+      </div>
+
+      <!-- SVG: truck diagram -->
+      <div class="svg-wrap">
+        <svg viewBox="0 0 680 160" xmlns="http://www.w3.org/2000/svg" style="background:#050f1e">
+          <!-- truck body -->
+          <rect x="60" y="70" width="220" height="65" rx="8" fill="#0e2040" stroke="#5bc8f5" stroke-width="1.5"/>
+          <rect x="280" y="80" width="80" height="55" rx="6" fill="#091830" stroke="#5bc8f5" stroke-width="1.2"/>
+          <!-- wheels -->
+          <circle cx="100" cy="138" r="14" fill="#0a1020" stroke="#5bc8f5" stroke-width="1.5"/>
+          <circle cx="220" cy="138" r="14" fill="#0a1020" stroke="#5bc8f5" stroke-width="1.5"/>
+          <circle cx="320" cy="138" r="11" fill="#0a1020" stroke="#5bc8f5" stroke-width="1.2"/>
+          <!-- temperature display on truck -->
+          <rect x="90" y="85" width="70" height="35" rx="5" fill="#051020"/>
+          <text x="125" y="107" text-anchor="middle" font-family="Bebas Neue,sans-serif" font-size="20" fill="#f97316">62°C</text>
+          <!-- arm -->
+          <line x1="360" y1="100" x2="500" y2="55" stroke="#5bc8f5" stroke-width="3" stroke-linecap="round"/>
+          <line x1="500" y1="55" x2="560" y2="75" stroke="#5bc8f5" stroke-width="3" stroke-linecap="round"/>
+          <!-- spray nozzle -->
+          <circle cx="560" cy="75" r="7" fill="#f97316"/>
+          <!-- spray drops -->
+          <line x1="568" y1="70" x2="600" y2="50" stroke="#a8e6f8" stroke-width="1.2" opacity="0.7"/>
+          <line x1="565" y1="75" x2="605" y2="60" stroke="#a8e6f8" stroke-width="1.2" opacity="0.6"/>
+          <line x1="562" y1="80" x2="600" y2="72" stroke="#a8e6f8" stroke-width="1.2" opacity="0.5"/>
+          <!-- aircraft wing silhouette -->
+          <path d="M 590 45 Q 640 25 680 40 L 680 52 Q 640 38 590 58 Z" fill="#0a2a3a" stroke="#0d9488" stroke-width="1.2"/>
+          <!-- label -->
+          <text x="170" y="60" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#7fa8c9">VEICOLO DE-ICING</text>
+          <text x="635" y="22" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#0d9488">BORDO D'ATTACCO</text>
+        </svg>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">✈ Esempio Pratico — Procedura Two-Step</div>
+        <p>A Francoforte a −8 °C con neve moderata: (1) de-icing con Tipo I caldo: scioglie tutto il ghiaccio in ~3 min; (2) applicazione immediata di Tipo IV non diluito come anti-icing. Il comandante riceve l'orario di completamento del trattamento e calcola autonomamente il HOT residuo per rispettare l'autorizzazione al decollo.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 4: Sistemi Integrati -->
+<div class="modal-overlay" id="modal-sistemi">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-text">
+        <div class="modal-label" style="color:var(--ice-blue)">Aviazione · Ingegneria dei Velivoli</div>
+        <div class="modal-title">Sistemi Antighiaccio Integrati</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-sistemi')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <p>I velivoli moderni incorporano sistemi antighiaccio <em>attivi</em> per le fasi di volo. I tre approcci principali si differenziano per meccanismo fisico, consumo energetico e zona di applicazione.</p>
+
+      <!-- SVG: three systems comparison -->
+      <div class="svg-wrap">
+        <svg viewBox="0 0 680 170" xmlns="http://www.w3.org/2000/svg" style="background:#050f1e">
+          <!-- PNEUMATICO -->
+          <g transform="translate(20,20)">
+            <rect x="0" y="0" width="190" height="130" rx="10" fill="rgba(91,200,245,0.07)" stroke="rgba(91,200,245,0.3)" stroke-width="1"/>
+            <text x="95" y="20" text-anchor="middle" font-family="Bebas Neue,sans-serif" font-size="13" fill="#5bc8f5">PNEUMATICO</text>
+            <!-- boot inflated -->
+            <path d="M 30 80 Q 65 55 100 80 Q 65 70 30 80" fill="none" stroke="#5bc8f5" stroke-width="1.5"/>
+            <path d="M 30 80 Q 65 100 100 80" fill="rgba(91,200,245,0.12)" stroke="#5bc8f5" stroke-width="1"/>
+            <text x="95" y="115" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="8" fill="#7fa8c9">Guaina elastica gonfiabile</text>
+            <text x="95" y="127" text-anchor="middle" font-family="DM Mono,monospace" font-size="7.5" fill="#5bc8f5">Turboelica · Bordi attacco</text>
+            <!-- pump icon -->
+            <circle cx="155" cy="70" r="12" fill="rgba(91,200,245,0.1)" stroke="#5bc8f5" stroke-width="1"/>
+            <text x="155" y="74" text-anchor="middle" font-size="12" fill="#5bc8f5">💨</text>
+          </g>
+
+          <!-- AEROTERMICO -->
+          <g transform="translate(245,20)">
+            <rect x="0" y="0" width="190" height="130" rx="10" fill="rgba(249,115,22,0.07)" stroke="rgba(249,115,22,0.25)" stroke-width="1"/>
+            <text x="95" y="20" text-anchor="middle" font-family="Bebas Neue,sans-serif" font-size="13" fill="#f97316">AEROTERMICO</text>
+            <!-- hot air flow inside wing leading edge -->
+            <path d="M 25 90 Q 50 65 80 90" fill="none" stroke="#f97316" stroke-width="1.5" stroke-dasharray="3"/>
+            <path d="M 50 85 Q 80 60 110 85" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3"/>
+            <path d="M 75 90 Q 105 65 135 90" fill="none" stroke="#f97316" stroke-width="1.5" stroke-dasharray="3"/>
+            <text x="95" y="115" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="8" fill="#7fa8c9">Aria calda 200°C dal motore</text>
+            <text x="95" y="127" text-anchor="middle" font-family="DM Mono,monospace" font-size="7.5" fill="#f97316">Jet · Ali e prese d'aria</text>
+            <text x="152" y="75" text-anchor="middle" font-family="Bebas Neue,sans-serif" font-size="16" fill="#f97316">200°</text>
+          </g>
+
+          <!-- ELETTRICO -->
+          <g transform="translate(470,20)">
+            <rect x="0" y="0" width="190" height="130" rx="10" fill="rgba(251,191,36,0.06)" stroke="rgba(251,191,36,0.25)" stroke-width="1"/>
+            <text x="95" y="20" text-anchor="middle" font-family="Bebas Neue,sans-serif" font-size="13" fill="#fbbf24">ELETTRICO</text>
+            <!-- heating element pattern -->
+            <path d="M 30 70 L 60 55 L 90 70 L 120 55 L 150 70" fill="none" stroke="#fbbf24" stroke-width="2"/>
+            <path d="M 30 85 L 60 70 L 90 85 L 120 70 L 150 85" fill="none" stroke="#fbbf24" stroke-width="1.5" opacity="0.6"/>
+            <text x="95" y="115" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="8" fill="#7fa8c9">Resistenze riscaldanti a pellicola</text>
+            <text x="95" y="127" text-anchor="middle" font-family="DM Mono,monospace" font-size="7.5" fill="#fbbf24">Eliche · Strumenti anemometrici</text>
+            <!-- lightning bolt -->
+            <text x="155" y="78" text-anchor="middle" font-size="20" fill="#fbbf24">⚡</text>
+          </g>
+        </svg>
+      </div>
+
+      <h4>Dettaglio: Sistema Aerotermico (Bleed Air)</h4>
+      <p>Il sistema più comune nei jet di linea preleva aria compressa caldo dai compressori del motore (<em>bleed air</em>, ~200 °C) e la convoglia tramite condotti verso i bordi d'attacco delle ali e i nacelle motori.</p>
+      <div class="formula-box">
+        Flusso termico necessario: q = ṁ · c<sub>p</sub> · ΔT<br><br>
+        Dove: ṁ = portata massica aria [kg/s]<br>
+              c<sub>p</sub> = 1005 J/(kg·K) per aria<br>
+              ΔT = T<sub>bleed</sub> − T<sub>superficie</sub><br><br>
+        Perdita di spinta motore: ~1–3% per ogni motore con bleed attivo
+      </div>
+
+      <h4>Sistema Pneumatico: Boots de-icing</h4>
+      <p>Usato sui turboelica (ATR, Dash-8), il pneumatic boot è una guaina di gomma sul bordo d'attacco che viene gonfiata ciclicamente a ~18 psi con aria compressa, rompendo meccanicamente il ghiaccio accumulato.</p>
+      <div class="formula-box">
+        Pressione di gonfiaggio: P ≈ 18–20 psi (≈ 1.24–1.38 bar)<br>
+        Ciclo: gonfio 6 s → sgonfio → attesa 60–90 s<br>
+        Spessore critico ghiaccio prima attivazione: ≥ 6 mm
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">✈ Esempio Pratico — Confronto Boeing 737 vs ATR 72</div>
+        <p>Il B737 NG usa bleed air per ali e motori (sistema aerotermico, sempre disponibile in volo ICE condizioni). L'ATR 72 usa boots pneumatici sulle ali e riscaldatori elettrici su eliche e strumenti. In entrambi i casi il pilota attiva i sistemi al rilevamento di condizioni IMC con T &lt; +5 °C e umidità visibile.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 5: Acqua 35°C -->
+<div class="modal-overlay" id="modal-acqua35">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-text">
+        <div class="modal-label" style="color:var(--sea-teal)">Settore Ittico · Igiene</div>
+        <div class="modal-title">Acqua a 35 °C per l'Igiene del Banco</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-acqua35')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <h4>Il Principio</h4>
+      <p>I banchi refrigerati della pescheria accumulano ghiaccio residuo e residui organici durante la giornata. Un sistema di erogazione a pioggia di acqua a <strong>35 °C</strong> scioglie il ghiaccio in modo controllato senza inondare il banco né danneggiare le superfici, sanificando al contempo tramite la temperatura dell'acqua (effetto germicida lieve).</p>
+
+      <div class="gauge-row">
+        <div class="gauge">
+          <div class="temp-val" style="color:var(--sea-teal)">35°C</div>
+          <div class="temp-label">Temp. acqua sbrinamento</div>
+        </div>
+        <div class="gauge">
+          <div class="temp-val" style="color:var(--ice-blue)">0°C</div>
+          <div class="temp-label">Punto fusione ghiaccio residuo</div>
+        </div>
+        <div class="gauge">
+          <div class="temp-val" style="color:var(--fire-yellow)">~8 min</div>
+          <div class="temp-label">Durata ciclo sbrinamento</div>
+        </div>
+      </div>
+
+      <h4>Trasmissione di Calore per Contatto</h4>
+      <p>La fusione del ghiaccio assorbe calore per <strong>calore latente di fusione</strong>. L'acqua a 35 °C fornisce la quantità necessaria per portare il ghiaccio alla transizione di fase:</p>
+      <div class="formula-box teal">
+        Q<sub>fusione</sub> = m · L<sub>f</sub><br>
+        L<sub>f</sub>(ghiaccio) = 334 kJ/kg<br><br>
+        Flusso termico acqua→ghiaccio:<br>
+        q = h · A · (T<sub>acqua</sub> − T<sub>ghiaccio</sub>)<br><br>
+        h ≈ 500–2000 W/(m²·K) per convezione forzata liquida<br>
+        ΔT = 35 − 0 = 35 K  →  fusione rapida e controllata
+      </div>
+
+      <!-- SVG: fish counter diagram -->
+      <div class="svg-wrap">
+        <svg viewBox="0 0 680 180" xmlns="http://www.w3.org/2000/svg" style="background:#030e18">
+          <!-- counter outline -->
+          <rect x="80" y="80" width="520" height="80" rx="10" fill="#051520" stroke="#0d9488" stroke-width="1.5"/>
+          <!-- glass panel -->
+          <rect x="80" y="50" width="520" height="32" rx="5" fill="rgba(91,200,245,0.07)" stroke="rgba(91,200,245,0.25)" stroke-width="1"/>
+          <!-- fish silhouettes on ice -->
+          <ellipse cx="200" cy="120" rx="35" ry="12" fill="#0a2a20" stroke="#5eead4" stroke-width="1"/>
+          <ellipse cx="280" cy="115" rx="40" ry="14" fill="#0a2a20" stroke="#5eead4" stroke-width="1" transform="rotate(-8,280,115)"/>
+          <ellipse cx="370" cy="120" rx="30" ry="11" fill="#0a2a20" stroke="#5eead4" stroke-width="1"/>
+          <ellipse cx="450" cy="116" rx="38" ry="13" fill="#0a2a20" stroke="#5eead4" stroke-width="1" transform="rotate(5,450,116)"/>
+          <!-- spray nozzles on top -->
+          <g fill="#0d9488">
+            <rect x="160" y="20" width="6" height="28" rx="3"/>
+            <rect x="250" y="20" width="6" height="28" rx="3"/>
+            <rect x="340" y="20" width="6" height="28" rx="3"/>
+            <rect x="430" y="20" width="6" height="28" rx="3"/>
+            <rect x="520" y="20" width="6" height="28" rx="3"/>
+          </g>
+          <!-- water drops -->
+          <g opacity="0.7" fill="#5eead4">
+            <circle cx="163" cy="58" r="2.5"/><circle cx="163" cy="68" r="2"/><circle cx="163" cy="77" r="1.5"/>
+            <circle cx="253" cy="55" r="2.5"/><circle cx="253" cy="65" r="2"/><circle cx="257" cy="74" r="1.5"/>
+            <circle cx="343" cy="58" r="2.5"/><circle cx="343" cy="68" r="2"/><circle cx="347" cy="78" r="1.5"/>
+            <circle cx="433" cy="55" r="2.5"/><circle cx="433" cy="65" r="2"/><circle cx="437" cy="75" r="1.5"/>
+            <circle cx="523" cy="58" r="2.5"/><circle cx="523" cy="68" r="2"/><circle cx="527" cy="77" r="1.5"/>
+          </g>
+          <!-- temp label -->
+          <text x="340" y="14" text-anchor="middle" font-family="Bebas Neue,sans-serif" font-size="20" fill="#5eead4">35°C</text>
+          <!-- drain -->
+          <rect x="290" y="158" width="100" height="8" rx="4" fill="rgba(13,148,136,0.3)" stroke="#0d9488" stroke-width="1"/>
+          <text x="340" y="172" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#0d9488">SCARICO CONTROLLATO</text>
+        </svg>
+      </div>
+
+      <h4>Perché 35 °C e non più alta?</h4>
+      <ul>
+        <li><strong>Efficienza termica:</strong> è sufficiente per sciogliere il ghiaccio (ΔT = 35 K) senza eccedere in consumi.</li>
+        <li><strong>Sicurezza alimentare:</strong> non supera le temperature che accelerano la proliferazione batterica sul pesce (zona critica 40–60 °C).</li>
+        <li><strong>Integrità del banco:</strong> evita stress termici sulle vasche refrigerate in acciaio inox.</li>
+        <li><strong>Risparmio idrico:</strong> l'acqua tiepida scioglie più efficacemente dello stesso volume di acqua fredda.</li>
+      </ul>
+
+      <div class="example-box">
+        <div class="ex-label">🐟 Esempio Pratico — Pescheria GDO</div>
+        <p>Un banco da 4 m² con 8 kg di ghiaccio residuo richiede Q = 8 × 334 = 2672 kJ per la fusione. Con portata d'acqua a 35°C di 0.5 L/min, il ciclo di sbrinamento si completa in circa 7–9 minuti, con consumo idrico &lt; 5 L totali.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 6: Automazione -->
+<div class="modal-overlay" id="modal-automazione">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-text">
+        <div class="modal-label" style="color:var(--sea-teal)">Settore Ittico · Automazione</div>
+        <div class="modal-title">Automazione a Fine Giornata</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-automazione')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <h4>Ciclo Notturno Automatizzato</h4>
+      <p>Al termine dell'orario di vendita, il sistema di sbrinamento automatico si attiva secondo una <strong>programmazione timer</strong>. Nessun operatore deve essere presente: il ciclo gestisce autonomamente lo scarico del ghiaccio sporco, il lavaggio del banco, e il ripristino delle condizioni igieniche per l'apertura del mattino successivo.</p>
+
+      <!-- SVG: night cycle timeline -->
+      <div class="svg-wrap">
+        <svg viewBox="0 0 680 160" xmlns="http://www.w3.org/2000/svg" style="background:#020b16">
+          <!-- timeline line -->
+          <line x1="60" y1="90" x2="620" y2="90" stroke="#1a3a5a" stroke-width="2"/>
+
+          <!-- events -->
+          <!-- 1: closing -->
+          <circle cx="90" cy="90" r="10" fill="#0d9488" stroke="#5eead4" stroke-width="1.5"/>
+          <text x="90" y="75" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#5eead4">20:00</text>
+          <text x="90" y="115" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="8" fill="#7fa8c9">Chiusura</text>
+
+          <!-- 2: drain -->
+          <circle cx="210" cy="90" r="10" fill="#0e2040" stroke="#5bc8f5" stroke-width="1.5"/>
+          <text x="210" y="75" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#5bc8f5">21:00</text>
+          <text x="210" y="115" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="8" fill="#7fa8c9">Scarico ghiaccio</text>
+
+          <!-- 3: spray -->
+          <circle cx="340" cy="90" r="10" fill="#0d9488" stroke="#5eead4" stroke-width="1.5"/>
+          <text x="340" y="75" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#5eead4">22:00</text>
+          <text x="340" y="115" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="8" fill="#7fa8c9">Sbrinamento 35°C</text>
+          <text x="340" y="126" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="8" fill="#7fa8c9">+ sanificazione</text>
+
+          <!-- 4: refrigeration resume -->
+          <circle cx="470" cy="90" r="10" fill="#0e2040" stroke="#5bc8f5" stroke-width="1.5"/>
+          <text x="470" y="75" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#5bc8f5">23:30</text>
+          <text x="470" y="115" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="8" fill="#7fa8c9">Riavvio frigo</text>
+          <text x="470" y="126" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="8" fill="#7fa8c9">nuovo ghiaccio</text>
+
+          <!-- 5: ready -->
+          <circle cx="590" cy="90" r="10" fill="#0d9488" stroke="#5eead4" stroke-width="1.5"/>
+          <text x="590" y="75" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#5eead4">07:00</text>
+          <text x="590" y="115" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="8" fill="#7fa8c9">Banco pronto</text>
+
+          <!-- connecting lines highlighted -->
+          <line x1="100" y1="90" x2="200" y2="90" stroke="#1a3a5a" stroke-width="2"/>
+          <line x1="220" y1="90" x2="330" y2="90" stroke="#1a3a5a" stroke-width="2"/>
+          <line x1="350" y1="90" x2="460" y2="90" stroke="#1a3a5a" stroke-width="2"/>
+          <line x1="480" y1="90" x2="580" y2="90" stroke="#1a3a5a" stroke-width="2"/>
+
+          <!-- moon icon -->
+          <text x="340" y="40" text-anchor="middle" font-size="22" fill="#7fa8c9">🌙</text>
+          <text x="340" y="20" text-anchor="middle" font-family="Bebas Neue,sans-serif" font-size="11" fill="#7fa8c9" letter-spacing="2">NIGHT CYCLE AUTOMATICO</text>
+        </svg>
+      </div>
+
+      <h4>Controllo PLC e Programmazione</h4>
+      <p>Il sistema è governato da un <strong>PLC (Programmable Logic Controller)</strong> che gestisce:</p>
+      <ul>
+        <li>Apertura/chiusura valvole acqua calda tramite attuatori elettromagnetici</li>
+        <li>Monitoraggio temperatura banco con sonde PT100 o NTC</li>
+        <li>Interblocco di sicurezza: il ciclo parte solo se T<sub>banco</sub> &lt; 5 °C (banco svuotato)</li>
+        <li>Logging dati su cloud per conformità HACCP</li>
+      </ul>
+
+      <div class="formula-box teal">
+        Logica controllo (pseudocodice PLC):<br><br>
+        IF ora = 22:00 AND banco_svuotato = TRUE THEN<br>
+        &nbsp;&nbsp;apri_valvola_acqua(T=35°C, durata=8min)<br>
+        &nbsp;&nbsp;attiva_scarico()<br>
+        END_IF<br><br>
+        IF T_banco &lt; 2°C AND ora &gt; 23:00 THEN<br>
+        &nbsp;&nbsp;riavvia_refrigerazione()<br>
+        &nbsp;&nbsp;avvia_produzione_ghiaccio()<br>
+        END_IF
+      </div>
+
+      <h4>Risparmio di Manodopera</h4>
+      <div class="formula-box teal">
+        Risparmio annuo stimato:<br>
+        t<sub>manuale</sub> = 30 min/giorno × 300 giorni = 150 ore/anno<br>
+        Costo orario operatore ≈ €18/h<br>
+        Risparmio ≈ 150 × 18 = <strong>€2 700/anno per banco</strong>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">🐟 Esempio Pratico — Supermercato con 3 banchi ittici</div>
+        <p>Con 3 banchi automatizzati, il risparmio annuo supera €8 000 in manodopera notturna, eliminando l'operatore notturno dedicato e garantendo certificazione HACCP documentata automaticamente per ogni ciclo di sbrinamento.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 7: Sostenibilità -->
+<div class="modal-overlay" id="modal-sostenibilita">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-text">
+        <div class="modal-label" style="color:var(--sea-teal)">Settore Ittico · Ambiente</div>
+        <div class="modal-title">Sostenibilità Ambientale</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-sostenibilita')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <h4>Ciclo dell'Acqua Ottimizzato</h4>
+      <p>I sistemi moderni non scaricano semplicemente l'acqua di sbrinamento: la <strong>filtrano, recuperano il calore</strong> e la reimmettono nel ciclo produttivo, riducendo drasticamente i consumi idrici ed energetici.</p>
+
+      <!-- SVG: water cycle -->
+      <div class="svg-wrap">
+        <svg viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" style="background:#030e14">
+          <!-- nodes -->
+          <!-- Raccolta -->
+          <circle cx="110" cy="100" r="36" fill="rgba(13,148,136,0.15)" stroke="#0d9488" stroke-width="1.8"/>
+          <text x="110" y="96" text-anchor="middle" font-size="20" fill="#5eead4">💧</text>
+          <text x="110" y="115" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#5eead4">RACCOLTA</text>
+
+          <!-- Filtrazione -->
+          <circle cx="270" cy="100" r="36" fill="rgba(13,148,136,0.12)" stroke="#0d9488" stroke-width="1.8"/>
+          <text x="270" y="96" text-anchor="middle" font-size="20" fill="#5eead4">🔽</text>
+          <text x="270" y="115" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#5eead4">FILTR.</text>
+
+          <!-- Recupero calore -->
+          <circle cx="430" cy="100" r="36" fill="rgba(249,115,22,0.1)" stroke="rgba(249,115,22,0.4)" stroke-width="1.8"/>
+          <text x="430" y="96" text-anchor="middle" font-size="20" fill="#fbbf24">🔥</text>
+          <text x="430" y="115" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#fbbf24">REC. CALORE</text>
+
+          <!-- Reimmissione -->
+          <circle cx="590" cy="100" r="36" fill="rgba(13,148,136,0.15)" stroke="#0d9488" stroke-width="1.8"/>
+          <text x="590" y="96" text-anchor="middle" font-size="20" fill="#5eead4">♻️</text>
+          <text x="590" y="115" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#5eead4">REIMMISSIONE</text>
+
+          <!-- arrows between nodes -->
+          <path d="M 148 100 L 232 100" stroke="#0d9488" stroke-width="2" marker-end="url(#ateal)"/>
+          <path d="M 308 100 L 392 100" stroke="#0d9488" stroke-width="2" marker-end="url(#ateal)"/>
+          <path d="M 468 100 L 552 100" stroke="#0d9488" stroke-width="2" marker-end="url(#ateal)"/>
+          <!-- return arrow bottom -->
+          <path d="M 590 138 Q 590 170 350 170 Q 110 170 110 138" fill="none" stroke="rgba(13,148,136,0.4)" stroke-width="1.5" stroke-dasharray="5" marker-end="url(#ateal)"/>
+
+          <defs>
+            <marker id="ateal" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+              <path d="M 0 0 L 6 3 L 0 6 Z" fill="#0d9488"/>
+            </marker>
+          </defs>
+
+          <text x="340" y="185" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="9" fill="rgba(13,148,136,0.6)">ciclo chiuso</text>
+        </svg>
+      </div>
+
+      <h4>Indicatori di Sostenibilità</h4>
+      <table class="compare-table">
+        <thead>
+          <tr><th>Indicatore</th><th>Sistema Tradizionale</th><th>Sistema Ottimizzato</th><th>Riduzione</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Consumo idrico</td>
+            <td>25–40 L/ciclo/banco</td>
+            <td>4–8 L/ciclo/banco</td>
+            <td><span class="badge badge-teal">−75%</span></td>
+          </tr>
+          <tr>
+            <td>Energia termica</td>
+            <td>0.8 kWh/ciclo</td>
+            <td>0.25 kWh/ciclo (con recupero)</td>
+            <td><span class="badge badge-teal">−68%</span></td>
+          </tr>
+          <tr>
+            <td>Acque reflue</td>
+            <td>Alto carico organico</td>
+            <td>Pre-filtrate, ridotte</td>
+            <td><span class="badge badge-teal">−60%</span></td>
+          </tr>
+          <tr>
+            <td>CO₂ equivalente</td>
+            <td>~0.35 kg CO₂/giorno</td>
+            <td>~0.11 kg CO₂/giorno</td>
+            <td><span class="badge badge-teal">−69%</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h4>Recupero Energetico: Scambiatore di Calore</h4>
+      <p>L'acqua di sbrinamento raccolta (T ≈ 20–25 °C post fusione) passa attraverso uno <strong>scambiatore di calore a piastre</strong> che trasferisce l'energia termica residua all'acqua fredda di reintegro, riducendo il fabbisogno del boiler:</p>
+      <div class="formula-box teal">
+        Efficienza scambiatore: η = Q<sub>rec</sub> / Q<sub>max</sub><br><br>
+        Q<sub>rec</sub> = ṁ · c<sub>p</sub> · (T<sub>in</sub> − T<sub>out</sub>)<br>
+        Per ṁ = 0.1 kg/s, ΔT = 15 K:<br>
+        Q<sub>rec</sub> = 0.1 × 4186 × 15 ≈ 6.3 kW<br><br>
+        Risparmio annuo: ~6.3 kW × 8 min/die × 300 gg ≈ 75 kWh/anno
+      </div>
+
+      <h4>Conformità Normativa</h4>
+      <ul>
+        <li><strong>Regolamento CE 852/2004</strong> (igiene prodotti alimentari): il ciclo documentato soddisfa i requisiti HACCP.</li>
+        <li><strong>Direttiva 2000/60/CE</strong> (acque): riduzione scarichi organici nel sistema fognario.</li>
+        <li><strong>ISO 50001</strong>: i sistemi con recupero energetico contribuiscono alla certificazione gestione energia.</li>
+      </ul>
+
+      <div class="example-box">
+        <div class="ex-label">🐟 Esempio Pratico — Catena GDO 50 punti vendita</div>
+        <p>Una catena con 50 store e 2 banchi ittici per punto = 100 banchi totali. Risparmio idrico: ~800 L/giorno → 240 000 L/anno. Risparmio energetico: ~7 500 kWh/anno. Riduzione costi operativi stimata: €18 000–€22 000/anno, con payback dell'investimento in sistema automatizzato in 2–3 anni.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Snowflakes ──
+  const snow = document.getElementById('snow');
+  const chars = ['❄', '❅', '❆', '·', '•'];
+  for (let i = 0; i < 28; i++) {
+    const s = document.createElement('span');
+    s.className = 'snowflake';
+    s.textContent = chars[Math.floor(Math.random() * chars.length)];
+    s.style.cssText = `
+      left: ${Math.random() * 100}%;
+      font-size: ${0.6 + Math.random() * 0.8}rem;
+      animation-duration: ${8 + Math.random() * 12}s;
+      animation-delay: ${-Math.random() * 15}s;
+    `;
+    snow.appendChild(s);
+  }
+
+  // ── Scroll reveal cards ──
+  const cards = document.querySelectorAll('.card');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => {
+          e.target.style.animationDelay = '0s';
+          e.target.classList.add('visible');
+        }, Array.from(cards).indexOf(e.target) * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  cards.forEach(c => observer.observe(c));
+
+  // ── Modal logic ──
+  cards.forEach(card => {
+    card.addEventListener('click', () => {
+      const id = card.dataset.modal;
+      openModal(id);
+    });
+  });
+
+  function openModal(id) {
+    const overlay = document.getElementById(id);
+    if (!overlay) return;
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeModal(id);
+    }, { once: false });
+  }
+
+  function closeModal(id) {
+    const overlay = document.getElementById(id);
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // ESC key closes any open modal
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.open').forEach(m => {
+        m.classList.remove('open');
+      });
+      document.body.style.overflow = '';
+    }
+  });
+</script>
+</body>
+</html>
